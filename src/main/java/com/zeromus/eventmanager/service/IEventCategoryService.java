@@ -1,7 +1,7 @@
 package com.zeromus.eventmanager.service;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryDto;
-import com.zeromus.eventmanager.model.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
 import com.zeromus.eventmanager.model.entity.EventCategory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,9 +1,9 @@
 package com.zeromus.eventmanager.service;
 
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
-import com.zeromus.eventmanager.model.dto.EventCardDto;
-import com.zeromus.eventmanager.model.dto.EventDto;
-import com.zeromus.eventmanager.model.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCardDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.search.SearchEvent;
 import com.zeromus.eventmanager.utils.AssertionUtils;
@@ -30,7 +30,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.logging.Logger;
 
 import static com.zeromus.eventmanager.utils.EventUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -43,7 +42,6 @@ import static java.util.Collections.singleton;
 @ActiveProfiles("test")
 class EventServiceTestIT {
 
-    private static final Logger LOGGER = Logger.getLogger(EventServiceTestIT.class.getName());
     private static final Long CAT_SPORT = 1L;
     private static final Long CAT_PERSO = 2L;
 
@@ -53,10 +51,10 @@ class EventServiceTestIT {
     @BeforeAll
     static void setup(@Autowired DataSource dataSource) {
         try (Connection conn = dataSource.getConnection()) {
-            // Lance le script UNE SEULE FOIS pour toute la classe de test
             ScriptUtils.executeSqlScript(conn, new ClassPathResource("db/event/base.sql"));
         } catch (Exception e) {
-            LOGGER.warning(Arrays.toString(e.getStackTrace()));
+            // Fais un vrai print ou lève une RuntimeException pour voir l'erreur SQL exacte !
+            throw new RuntimeException("Erreur critique lors du chargement du script SQL de test", e);
         }
     }
 
@@ -65,7 +63,7 @@ class EventServiceTestIT {
     void getAllEvents_WhenSearchedEmpty_ShouldReturnEventsPaged() {
         Pageable pageable = PageRequest.of(0, 1, Sort.by(Sort.Direction.ASC, "id"));
         Page<EventDto> result = service.getAllEventsPaged(new SearchEvent(), pageable);
-        Assertions.assertThat(result.getTotalElements()).isEqualTo(14);
+        Assertions.assertThat(result.getTotalElements()).isEqualTo(15);
         Assertions.assertThat(result.getNumberOfElements()).isEqualTo(1);
     }
 

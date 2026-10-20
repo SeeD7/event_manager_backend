@@ -1,12 +1,12 @@
 package com.zeromus.eventmanager.model.entity;
 
+import jakarta.persistence.*;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.validation.StartBeforeEndDateValid;
 import com.zeromus.eventmanager.model.validation.StartEndDateable;
-import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
@@ -65,24 +65,24 @@ public class Event extends History implements StartEndDateable {
             name = "em_participate",
             joinColumns = @JoinColumn(name = "event_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id"))
-    private List<User> participants = new ArrayList<>();
+    private List<UserEntity> participants = new ArrayList<>();
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EventWaitingList> waitingList = new ArrayList<>();
 
-    public void addParticipant(User user) {
+    public void addParticipant(UserEntity user) {
         participants.add(user);
     }
 
-    public void removeParticipant(User user) {
+    public void removeParticipant(UserEntity user) {
         participants.remove(user);
     }
 
-    public void addInWaintingList(User user) {
+    public void addInWaintingList(UserEntity user) {
         waitingList.add(new EventWaitingList(this, user));
     }
 
-    public void removeFromWaitingList(User user) {
+    public void removeFromWaitingList(UserEntity user) {
         waitingList.removeIf(x -> x.getEvent().equals(this) && x.getUser().equals(user));
     }
 

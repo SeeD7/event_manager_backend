@@ -1,5 +1,6 @@
 package com.zeromus.eventmanager.configuration;
 
+import com.zeromus.eventmanager.infrastructure.inbound.security.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,8 +28,8 @@ class SpringSecurityConfigBeansTest {
     @org.springframework.boot.test.context.TestConfiguration
     static class UserServiceTestConfig {
         @org.springframework.context.annotation.Bean
-        public com.zeromus.eventmanager.service.IUserService userService() {
-            return org.mockito.Mockito.mock(com.zeromus.eventmanager.service.IUserService.class);
+        public CustomUserDetailsService userService() {
+            return org.mockito.Mockito.mock(CustomUserDetailsService.class);
         }
     }
 }

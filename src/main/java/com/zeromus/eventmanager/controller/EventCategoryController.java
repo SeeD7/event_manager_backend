@@ -1,14 +1,14 @@
 package com.zeromus.eventmanager.controller;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryDto;
-import com.zeromus.eventmanager.model.dto.EventCategoryLightDto;
+import org.springframework.web.bind.annotation.*;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
 import com.zeromus.eventmanager.service.IEventCategoryService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 

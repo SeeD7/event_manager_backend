@@ -1,6 +1,7 @@
 package com.zeromus.eventmanager.model.entity;
 
 import jakarta.persistence.*;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -23,12 +24,12 @@ public class EventWaitingList {
     @Id
     @ManyToOne
     @JoinColumn(name = "user_id")
-    private User user;
+    private UserEntity user;
 
     @Column(name = "joined_at", insertable = false, updatable = false)
     private OffsetDateTime joinedAt;
 
-    public EventWaitingList(Event event, User user) {
+    public EventWaitingList(Event event, UserEntity user) {
         this.event = event;
         this.user = user;
     }

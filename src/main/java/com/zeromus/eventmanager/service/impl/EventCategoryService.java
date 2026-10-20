@@ -1,14 +1,18 @@
 package com.zeromus.eventmanager.service.impl;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryDto;
-import com.zeromus.eventmanager.model.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.application.usecase.user.GetUserByUsernameUseCase;
+import com.zeromus.eventmanager.domain.model.User;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.EventCategory;
-import com.zeromus.eventmanager.model.entity.User;
 import com.zeromus.eventmanager.model.mapper.EventCategoryMapper;
 import com.zeromus.eventmanager.repository.EventCategoryRepository;
 import com.zeromus.eventmanager.service.IEventCategoryService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -21,18 +25,15 @@ import java.util.stream.StreamSupport;
 
 @Service("eventCategoryService")
 @Transactional
+@AllArgsConstructor
 public class EventCategoryService implements IEventCategoryService {
 
     public static final String EVENT_CATEGORY_NOT_FOUND_WITH_ID = "EventCategory not found with ID: ";
+    private final GetUserByUsernameUseCase getUserByUsername;
     private final EventCategoryRepository repository;
     private final EventCategoryMapper mapper;
-    private final UserService userService;
+    private final UserPersistenceMapper userMapper;
 
-    public EventCategoryService(final EventCategoryRepository repository, final EventCategoryMapper mapper, final UserService userService) {
-        this.repository = repository;
-        this.mapper = mapper;
-        this.userService = userService;
-    }
 
     @Override
     public EventCategoryDto getEventCategoryById(Long id) {
@@ -61,9 +62,13 @@ public class EventCategoryService implements IEventCategoryService {
     }
 
     public EventCategoryDto addEventCategory(EventCategoryDto newDto) {
-        User user = userService.getUserEntityByUsername(newDto.getCreator());
+        User user = getUserByUsername.execute(newDto.getCreator());
         EventCategory entity = mapper.toEntity(newDto);
-        entity.setCreator(user);
+
+        //@TODO Remove the mapping for migration
+        UserEntity userEntity = userMapper.toEntity(user);
+
+        entity.setCreator(userEntity);
         entity.setCreatedDate(OffsetDateTime.now(ZoneId.systemDefault()));
         return mapper.toDto(repository.save(entity));
     }
@@ -71,8 +76,12 @@ public class EventCategoryService implements IEventCategoryService {
     public EventCategoryDto updateEventCategory(Long id, EventCategoryDto updatedDto) {
         Optional<EventCategory> optEvent = repository.findById(id);
         return optEvent.map(event -> {
-            User user = userService.getUserEntityByUsername(updatedDto.getLastUpdater());
-            event.setLastUpdater(user);
+            User user = getUserByUsername.execute(updatedDto.getLastUpdater());
+
+            //@TODO Remove the mapping for migration
+            UserEntity userEntity = userMapper.toEntity(user);
+
+            event.setLastUpdater(userEntity);
             event.setLastUpdatedDate(OffsetDateTime.now(ZoneId.systemDefault()));
             event.setName(updatedDto.getName());
             event.setIcon(updatedDto.getIcon());

@@ -1,9 +1,9 @@
 package com.zeromus.eventmanager.service;
 
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
-import com.zeromus.eventmanager.model.dto.EventCardDto;
-import com.zeromus.eventmanager.model.dto.EventDto;
-import com.zeromus.eventmanager.model.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCardDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.search.SearchEvent;
 import org.springframework.data.domain.Page;

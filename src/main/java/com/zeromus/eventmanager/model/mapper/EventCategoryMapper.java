@@ -1,9 +1,9 @@
 package com.zeromus.eventmanager.model.mapper;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryDto;
-import com.zeromus.eventmanager.model.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.model.entity.EventCategory;
-import com.zeromus.eventmanager.model.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -20,7 +20,7 @@ public interface EventCategoryMapper {
 
     EventCategoryLightDto toLightDto(EventCategory eventCategory);
 
-    default String mapUserToString(User user) {
+    default String mapUserToString(UserEntity user) {
         if (user == null) {
             return null;
         }

@@ -1,17 +1,19 @@
 package com.zeromus.eventmanager.service;
 
+import com.zeromus.eventmanager.application.service.user.GetUserByIdService;
+import com.zeromus.eventmanager.application.service.user.GetUserByUsernameService;
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
-import com.zeromus.eventmanager.model.dto.EventDto;
-import com.zeromus.eventmanager.model.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.mapper.UserRestMapper;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.Event;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.mapper.EventMapper;
-import com.zeromus.eventmanager.model.mapper.UserMapper;
 import com.zeromus.eventmanager.model.search.SearchEvent;
 import com.zeromus.eventmanager.repository.EventRepository;
 import com.zeromus.eventmanager.service.impl.EventCategoryService;
 import com.zeromus.eventmanager.service.impl.EventService;
-import com.zeromus.eventmanager.service.impl.UserService;
 import com.zeromus.eventmanager.utils.AssertionUtils;
 import jakarta.persistence.EntityNotFoundException;
 import org.assertj.core.api.Assertions;
@@ -32,10 +34,10 @@ import java.util.Collections;
 import java.util.Optional;
 
 import static com.zeromus.eventmanager.utils.EventUtils.*;
+import static com.zeromus.eventmanager.utils.UserUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static com.zeromus.eventmanager.utils.EventUtils.createValidTestEventFormDto;
-import static com.zeromus.eventmanager.utils.UserUtils.USER_ENTITY;
 import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,14 +53,21 @@ class EventServiceTest {
     private EventRepository repository;
     @Mock
     private EventMapper mapper;
+
+
+
     @Mock
-    private UserService userService;
+    private UserRestMapper userRestMapper;
     @Mock
-    private UserMapper userMapper;
+    private UserPersistenceMapper userPersistenceMapper;
     @Mock
     private EventCategoryService eventCategoryService;
     @Mock
     private Authentication auth;
+    @Mock
+    private GetUserByUsernameService getUserByUsernameService;
+    @Mock
+    private GetUserByIdService getUserByIdService;
     @InjectMocks
     private EventService service;
 
@@ -68,7 +77,9 @@ class EventServiceTest {
         setUpAuthenticationMock();
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
-        when(mapper.toDto(entity, null)).thenReturn(expectedDto);
+        when(mapper.toDto(entity, generateUserEntity())).thenReturn(expectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
         EventDto result = service.getEventById(1L);
         Assertions.assertThat(result).isEqualTo(expectedDto);
 
@@ -88,7 +99,9 @@ class EventServiceTest {
         setUpAuthenticationMock();
 
         when(repository.findAll(search)).thenReturn(Collections.singletonList(entity));
-        when(mapper.toDto(entity, null)).thenReturn(expectedDto);
+        when(mapper.toDto(entity, generateUserEntity())).thenReturn(expectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
         service.getAllEventsSearched(search);
         verify(repository, times(1)).findAll(search);
 
@@ -100,7 +113,9 @@ class EventServiceTest {
         setUpAuthenticationMock();
 
         when(repository.findAll(search, pageable)).thenReturn(new PageImpl<>(Collections.singletonList(entity)));
-        when(mapper.toDto(entity, null)).thenReturn(expectedDto);
+        when(mapper.toDto(entity, generateUserEntity())).thenReturn(expectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
         service.getAllEventsPaged(search, pageable);
         verify(repository, times(1)).findAll(any(), (Pageable) any());
 
@@ -115,8 +130,10 @@ class EventServiceTest {
         newDto.setId(null);
         newDto.setName("Un petit nom");
         when(mapper.toEntity(newDto)).thenReturn(entity);
-        when(mapper.toDto(entity, null)).thenReturn(expectedDto);
+        when(mapper.toDto(entity, generateUserEntity())).thenReturn(expectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
         when(repository.save(entity)).thenReturn(entity);
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
         EventDto result = service.addEvent(newDto);
         Assertions.assertThat(result).isEqualTo(expectedDto);
         verify(repository, times(1)).save(any());
@@ -138,6 +155,8 @@ class EventServiceTest {
         when(repository.save(any())).thenReturn(localEntity); // Requis par ton mapper.toDto(repository.save)
         when(eventCategoryService.getEventCategoryEntityById(any())).thenReturn(CATEGORY_PERSO);
         when(mapper.toDto(any(), any())).thenReturn(localExpectedDto); // Requis pour le return du service
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
 
         service.updateEvent(updatedDto);
         verify(repository, times(1)).save(any());
@@ -157,6 +176,8 @@ class EventServiceTest {
         when(repository.save(any())).thenReturn(localEntity);
         when(eventCategoryService.getEventCategoryEntityById(any())).thenReturn(CATEGORY_PERSO);
         when(mapper.toDto(any(), any())).thenReturn(localExpectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
 
         service.updateEvent(updatedDto);
         verify(repository, times(1)).save(any());
@@ -168,6 +189,7 @@ class EventServiceTest {
     void participateEvent_WhenNoSpotAvailableDefined_ShouldCallRepository() throws EventNotPublishedException {
         entity.setSpotsAvailable(null);
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
         service.addParticipant(1L,1L);
         verify(repository, times(1)).save(any());
     }
@@ -182,7 +204,8 @@ class EventServiceTest {
     @Test
     void participateEvent_WhenNoSpotAvailable_ShouldCallRepository() throws EventNotPublishedException {
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
-        entity.addParticipant(USER_ENTITY);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        entity.addParticipant(generateUserEntity());
         service.addParticipant(1L,1L);
         verify(repository, times(1)).save(any());
     }
@@ -207,6 +230,8 @@ class EventServiceTest {
     @Test
     void cancelEvent_ShouldCallRepository() {
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByIdService.execute(any())).thenReturn(generateUser());
         service.removeParticipant(1L, 1L);
         verify(repository, times(1)).save(any());
     }
@@ -224,6 +249,9 @@ class EventServiceTest {
         setUpAuthenticationMock();
 
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
+        when(mapper.toDto(any(), any())).thenReturn(expectedDto);
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
+        when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
 
         int i =0;
         for(EventState event : EventState.values()) {

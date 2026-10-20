@@ -1,8 +1,8 @@
 package com.zeromus.eventmanager.utils;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryLightDto;
-import com.zeromus.eventmanager.model.dto.EventDto;
-import com.zeromus.eventmanager.model.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
 import com.zeromus.eventmanager.model.entity.Event;
 import com.zeromus.eventmanager.model.entity.EventCategory;
 import com.zeromus.eventmanager.model.enums.EventState;

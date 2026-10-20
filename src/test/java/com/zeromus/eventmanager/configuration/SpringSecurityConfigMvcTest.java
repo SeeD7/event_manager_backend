@@ -1,8 +1,8 @@
 package com.zeromus.eventmanager.configuration;
 
-import com.zeromus.eventmanager.model.dto.SecuredUserDto;
+import com.zeromus.eventmanager.application.service.user.AddUserService;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.SecuredUserDto;
 import com.zeromus.eventmanager.model.enums.UserRole;
-import com.zeromus.eventmanager.service.impl.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,9 +16,9 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,7 +32,7 @@ class SpringSecurityConfigMvcTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private UserService userService;
+    private AddUserService addUser;
 
     @Test
     void publicEndpoints_shouldBeAccessibleWithoutAuth() throws Exception {
@@ -46,12 +46,12 @@ class SpringSecurityConfigMvcTest {
         SecuredUserDto newDto = new SecuredUserDto(null, "Havard", "Nadda", "Lulu", UserRole.ADMIN, "lulu.trutru@mail.com", "blerg");
         String jsonContent = mapper.writeValueAsString(newDto);
 
-        when(userService.addUser(any())).thenReturn(null);
+        when(addUser.execute(any())).thenReturn(null);
 
         mockMvc.perform(post("/user")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonContent))
-                .andExpect(status().isCreated());
+                .andExpect(status().isOk());
     }
 
     @Test

@@ -2,22 +2,27 @@ package com.zeromus.eventmanager.service.impl;
 
 
 import java.util.*;
+
+import com.zeromus.eventmanager.application.usecase.user.GetUserByIdUseCase;
+import com.zeromus.eventmanager.application.usecase.user.GetUserByUsernameUseCase;
+import com.zeromus.eventmanager.domain.model.User;
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
-import com.zeromus.eventmanager.model.dto.EventCardDto;
-import com.zeromus.eventmanager.model.dto.EventDto;
-import com.zeromus.eventmanager.model.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCardDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.Event;
 import com.zeromus.eventmanager.model.entity.EventCategory;
 import com.zeromus.eventmanager.model.entity.EventWaitingList;
-import com.zeromus.eventmanager.model.entity.User;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.mapper.EventMapper;
 import com.zeromus.eventmanager.model.search.SearchEvent;
 import com.zeromus.eventmanager.repository.EventRepository;
 import com.zeromus.eventmanager.service.IEventService;
-import com.zeromus.eventmanager.service.IUserService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -36,19 +41,16 @@ import static java.util.Collections.singletonList;
 
 @Service("eventService")
 @Transactional
+@AllArgsConstructor
 public class EventService implements IEventService {
 
     private final EventRepository repository;
     private final EventMapper mapper;
-    private final IUserService userService;
+    private final GetUserByIdUseCase getUserById;
+    private final GetUserByUsernameUseCase getUserByUsername;
     private final EventCategoryService eventCategoryService;
+    private final UserPersistenceMapper userMapper;
 
-    public EventService(final EventRepository repository, final EventMapper mapper, final IUserService userService, final EventCategoryService eventCategoryService) {
-        this.repository = repository;
-        this.mapper = mapper;
-        this.userService = userService;
-        this.eventCategoryService = eventCategoryService;
-    }
 
     public EventDto getEventById(Long id) {
         Optional<Event> event = repository.findById(id);
@@ -62,7 +64,8 @@ public class EventService implements IEventService {
     }
 
     public Page<EventDto> getAllEventsPaged(SearchEvent search, Pageable pageable) {
-        return repository.findAll(search, pageable).map(e -> mapper.toDto(e, getCurrentAuthenticatedUser()));
+        UserEntity user = getCurrentAuthenticatedUser();
+        return repository.findAll(search, pageable).map(e -> mapper.toDto(e, user));
     }
 
     public List<EventCardDto> getAllEventsList(int type, OffsetDateTime date) {
@@ -121,14 +124,18 @@ public class EventService implements IEventService {
                 throw new EventNotPublishedException();
             }
 
-            User user = userService.getUserEntityById(idUser);
+            User user = getUserById.execute(idUser);
+
+            //@TODO Remove the mapping for migration
+            UserEntity userEntity = userMapper.toEntity(user);
+
             if(!Objects.isNull(event.getSpotsAvailable()) && event.getSpotsAvailable() > 0 && event.getParticipants().size() >= event.getSpotsAvailable()){
-                event.addInWaintingList(user);
+                event.addInWaintingList(userEntity);
             } else {
-                event.addParticipant(user);
+                event.addParticipant(userEntity);
             }
 
-            return mapper.toDto(repository.save(event), user);
+            return mapper.toDto(repository.save(event), userEntity);
         } else {
             throw new EntityNotFoundException("Event not found with ID: " + idEvent);
         }
@@ -138,28 +145,36 @@ public class EventService implements IEventService {
         Optional<Event> optEvent = repository.findById(idEvent);
         if (optEvent.isPresent()) {
             Event event = optEvent.get();
-            User user = userService.getUserEntityById(idUser);
-            if(event.getParticipants().contains(user)) {
-                event.removeParticipant(user);
+            User user = getUserById.execute(idUser);
+
+            //@TODO Remove the mapping for migration
+            UserEntity userEntity = userMapper.toEntity(user);
+
+            if(event.getParticipants().contains(userEntity)) {
+                event.removeParticipant(userEntity);
                 if (event.getSpotsAvailable() > 0 && !event.getWaitingList().isEmpty()) {
-                    User next = repository.findNextUserInWaitingList(event.getId());
+                    UserEntity next = repository.findNextUserInWaitingList(event.getId());
                     event.removeFromWaitingList(next);
                     event.addParticipant(next);
                 }
-            } else if (event.getWaitingList().stream().map(EventWaitingList::getUser).toList().contains(user)){
-                event.removeFromWaitingList(user);
+            } else if (event.getWaitingList().stream().map(EventWaitingList::getUser).toList().contains(userEntity)){
+                event.removeFromWaitingList(userEntity);
             }
-            return mapper.toDto(repository.save(event), user);
+            return mapper.toDto(repository.save(event), userEntity);
         } else {
             throw new EntityNotFoundException("Event not found with ID: " + idEvent);
         }
     }
 
-    private User getCurrentAuthenticatedUser() {
+    private UserEntity getCurrentAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!(authentication instanceof AnonymousAuthenticationToken)) {
             assert authentication != null;
-            return userService.getUserEntityByUsername(authentication.getName());
+
+            //@TODO Remove the mapping for migration
+            return userMapper.toEntity(getUserByUsername.execute(authentication.getName()));
+
+            // return getUserByUsername.execute(authentication.getName());
         } else {
             throw new AuthenticationServiceException("User not authenticated");
         }

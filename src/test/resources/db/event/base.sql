@@ -1,7 +1,11 @@
-DELETE FROM em_event_category_join;
-DELETE FROM em_events;
-DELETE FROM em_event_category;
-DELETE FROM em_users;
+DELETE FROM em_event_category_join CASCADE;
+DELETE FROM em_events CASCADE;
+DELETE FROM em_event_category CASCADE;
+DELETE FROM em_users CASCADE;
+
+ALTER TABLE em_users ALTER COLUMN id RESTART WITH 1;
+ALTER TABLE em_event_category ALTER COLUMN id RESTART WITH 1;
+ALTER TABLE em_events ALTER COLUMN id RESTART WITH 1;
 
 -- 1. USERS
 INSERT INTO em_users (first_name, last_name, username, user_role, email, password)
@@ -48,7 +52,12 @@ VALUES
     -- =========================================================================
     -- 4. AUTRE ANNÉE : 2025 (Pour tester le filtre "Année" sur 2026)
     -- =========================================================================
-    ('Session Rétrospective 2025', 'Bilan complet de l année précédente.', 'PUBLISHED', false, '2025-11-15 14:00:00', '2025-11-15 17:00:00', 1, '2025-11-01 10:00:00', 5);
+    ('Session Rétrospective 2025', 'Bilan complet de l année précédente.', 'PUBLISHED', false, '2025-11-15 14:00:00', '2025-11-15 17:00:00', 1, '2025-11-01 10:00:00', 5),
+
+    -- =========================================================================
+    -- 5. AUTRE
+    -- =========================================================================
+    ('Test remove', 'Test remove.', 'PUBLISHED', false, '2026-11-15 14:00:00', '2026-11-15 17:00:00', 1, '2026-11-01 10:00:00', 1);
 
 -- 4. JOINTURES (Maintenant les IDs matchent à 100%)
 INSERT INTO em_event_category_join (event_id, event_category_id)

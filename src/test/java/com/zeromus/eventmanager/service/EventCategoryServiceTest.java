@@ -1,13 +1,13 @@
 package com.zeromus.eventmanager.service;
 
-import com.zeromus.eventmanager.model.dto.EventCategoryDto;
+import com.zeromus.eventmanager.application.service.user.GetUserByUsernameService;
+import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.EventCategory;
 import com.zeromus.eventmanager.model.mapper.EventCategoryMapper;
 import com.zeromus.eventmanager.repository.EventCategoryRepository;
 import com.zeromus.eventmanager.service.impl.EventCategoryService;
-import com.zeromus.eventmanager.service.impl.UserService;
 import com.zeromus.eventmanager.utils.AssertionUtils;
-import com.zeromus.eventmanager.utils.UserUtils;
 import jakarta.persistence.EntityNotFoundException;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -23,9 +23,11 @@ import org.springframework.data.domain.Sort;
 import java.util.Collections;
 import java.util.Optional;
 
+import static org.mockito.Mockito.*;
+import static com.zeromus.eventmanager.utils.UserUtils.generateUserEntity;
+import static com.zeromus.eventmanager.utils.UserUtils.generateUser;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class EventCategoryServiceTest {
@@ -38,7 +40,9 @@ class EventCategoryServiceTest {
     @Mock
     private EventCategoryMapper eventCategoryMapper;
     @Mock
-    private UserService userService;
+    private UserPersistenceMapper userPersistenceMapper;
+    @Mock
+    private GetUserByUsernameService getUserByUsernameService;
     @InjectMocks
     private EventCategoryService service;
 
@@ -95,7 +99,7 @@ class EventCategoryServiceTest {
         when(eventCategoryMapper.toEntity(newDto)).thenReturn(entity);
         when(eventCategoryMapper.toDto(entity)).thenReturn(expectedDto);
         when(repository.save(entity)).thenReturn(entity);
-        when(userService.getUserEntityByUsername("Lulu")).thenReturn(UserUtils.USER_ENTITY);
+        when(getUserByUsernameService.execute("Lulu")).thenReturn(generateUser());
         EventCategoryDto result = service.addEventCategory(newDto);
         Assertions.assertThat(result).isEqualTo(expectedDto);
         verify(repository, times(1)).save(any());
@@ -105,7 +109,8 @@ class EventCategoryServiceTest {
     void updateEventCategory_WhenIdIsOk_ShouldReturnUpdatedDtoAndCallRepository() {
         EventCategoryDto updatedDto = EventCategoryDto.builder().id(1L).name("Musique").lastUpdater("Lulu").build();
         when(repository.findById(1L)).thenReturn(Optional.of(entity));
-        when(userService.getUserEntityByUsername("Lulu")).thenReturn(UserUtils.USER_ENTITY);
+        when(getUserByUsernameService.execute("Lulu")).thenReturn(generateUser());
+        when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
         when(eventCategoryMapper.toDto(entity)).thenReturn(updatedDto);
         when(repository.save(any())).thenReturn(entity);
         service.updateEventCategory(1L, updatedDto);

@@ -1,5 +1,6 @@
 package com.zeromus.eventmanager.model.entity;
 
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -22,12 +23,12 @@ public class History {
 
     @ManyToOne
     @JoinColumn(name = "creator")
-    private User creator;
+    private UserEntity creator;
 
     @Column(name = "last_updated_date")
     private OffsetDateTime lastUpdatedDate;
 
     @ManyToOne
     @JoinColumn(name = "last_updater")
-    private User lastUpdater;
+    private UserEntity lastUpdater;
 }

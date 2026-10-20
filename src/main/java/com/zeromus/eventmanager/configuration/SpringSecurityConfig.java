@@ -1,6 +1,6 @@
 package com.zeromus.eventmanager.configuration;
 
-import com.zeromus.eventmanager.service.IUserService;
+import com.zeromus.eventmanager.infrastructure.inbound.security.CustomUserDetailsService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,9 +25,9 @@ import java.util.List;
 @EnableMethodSecurity(jsr250Enabled = true)
 public class SpringSecurityConfig {
 
-    private final IUserService userService;
+    private final CustomUserDetailsService userService;
 
-    public SpringSecurityConfig(final IUserService userService) {
+    public SpringSecurityConfig(final CustomUserDetailsService userService) {
         this.userService = userService;
     }
 
