@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
-public interface EventCategoryMapper {
+public interface OldEventCategoryMapper {
 
     @Mapping(target = "creator", source = "creator")
     @Mapping(target = "lastUpdater", source = "lastUpdater")

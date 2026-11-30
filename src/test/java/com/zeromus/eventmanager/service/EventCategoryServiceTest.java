@@ -4,7 +4,7 @@ import com.zeromus.eventmanager.application.service.user.GetUserByUsernameServic
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.EventCategory;
-import com.zeromus.eventmanager.model.mapper.EventCategoryMapper;
+import com.zeromus.eventmanager.model.mapper.OldEventCategoryMapper;
 import com.zeromus.eventmanager.repository.EventCategoryRepository;
 import com.zeromus.eventmanager.service.impl.EventCategoryService;
 import com.zeromus.eventmanager.utils.AssertionUtils;
@@ -38,7 +38,7 @@ class EventCategoryServiceTest {
     @Mock
     private EventCategoryRepository repository;
     @Mock
-    private EventCategoryMapper eventCategoryMapper;
+    private OldEventCategoryMapper eventCategoryMapper;
     @Mock
     private UserPersistenceMapper userPersistenceMapper;
     @Mock

@@ -7,7 +7,7 @@ import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.EventCategory;
-import com.zeromus.eventmanager.model.mapper.EventCategoryMapper;
+import com.zeromus.eventmanager.model.mapper.OldEventCategoryMapper;
 import com.zeromus.eventmanager.repository.EventCategoryRepository;
 import com.zeromus.eventmanager.service.IEventCategoryService;
 import jakarta.persistence.EntityNotFoundException;
@@ -31,7 +31,7 @@ public class EventCategoryService implements IEventCategoryService {
     public static final String EVENT_CATEGORY_NOT_FOUND_WITH_ID = "EventCategory not found with ID: ";
     private final GetUserByUsernameUseCase getUserByUsername;
     private final EventCategoryRepository repository;
-    private final EventCategoryMapper mapper;
+    private final OldEventCategoryMapper mapper;
     private final UserPersistenceMapper userMapper;
 
 
