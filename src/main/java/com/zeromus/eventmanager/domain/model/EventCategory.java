@@ -1,6 +1,5 @@
 package com.zeromus.eventmanager.domain.model;
 
-import com.zeromus.eventmanager.infrastructure.inbound.dto.HistoryDto;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;

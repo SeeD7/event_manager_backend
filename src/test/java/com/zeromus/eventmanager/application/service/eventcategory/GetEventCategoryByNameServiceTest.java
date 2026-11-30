@@ -3,7 +3,6 @@ package com.zeromus.eventmanager.application.service.eventcategory;
 
 import com.zeromus.eventmanager.application.port.out.eventcategory.LoadEventCategoryPort;
 import com.zeromus.eventmanager.domain.model.EventCategory;
-import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
 import com.zeromus.eventmanager.utils.EventCategoryUtils;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;

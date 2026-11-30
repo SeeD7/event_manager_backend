@@ -3,17 +3,19 @@ package com.zeromus.eventmanager.service.impl;
 
 import java.util.*;
 
+import com.zeromus.eventmanager.application.service.eventcategory.GetEventCategoryByIdService;
 import com.zeromus.eventmanager.application.usecase.user.GetUserByIdUseCase;
 import com.zeromus.eventmanager.application.usecase.user.GetUserByUsernameUseCase;
+import com.zeromus.eventmanager.domain.model.EventCategory;
 import com.zeromus.eventmanager.domain.model.User;
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCardDto;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.eventcategory.EventCategoryPersistenceMapper;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.Event;
-import com.zeromus.eventmanager.model.entity.EventCategory;
 import com.zeromus.eventmanager.model.entity.EventWaitingList;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.mapper.EventMapper;
@@ -48,8 +50,9 @@ public class EventService implements IEventService {
     private final EventMapper mapper;
     private final GetUserByIdUseCase getUserById;
     private final GetUserByUsernameUseCase getUserByUsername;
-    private final EventCategoryService eventCategoryService;
+    private final GetEventCategoryByIdService  getEventCategoryById;
     private final UserPersistenceMapper userMapper;
+    private final EventCategoryPersistenceMapper eventCategoryMapper;
 
 
     public EventDto getEventById(Long id) {
@@ -104,8 +107,10 @@ public class EventService implements IEventService {
             event.setName(updateDto.getName());
             event.setDescription(updateDto.getDescription());
             event.setLocation(updateDto.getLocation());
-            Set<EventCategory> categories = updateDto.getCategory().stream().map(c -> eventCategoryService.getEventCategoryEntityById(c.getId())).collect(Collectors.toSet());
-            event.setCategory(categories);
+            Set<EventCategory> categories = updateDto.getCategory().stream().map(c -> getEventCategoryById.execute(c.getId())).collect(Collectors.toSet());
+
+            //@TODO : Remove the mapping
+            event.setCategory(categories.stream().map(eventCategoryMapper::toEntity).collect(Collectors.toSet()));
             event.setState(updateDto.getState());
             event.setAllDay(updateDto.isAllDay());
             event.setStartDate(updateDto.getStartDate());

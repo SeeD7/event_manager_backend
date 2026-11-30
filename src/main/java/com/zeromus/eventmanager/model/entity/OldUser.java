@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Table(name = "em_users")
 @EqualsAndHashCode(of = {"id"})
-public class User {
+public class OldUser {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

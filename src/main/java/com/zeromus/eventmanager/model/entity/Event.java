@@ -1,5 +1,6 @@
 package com.zeromus.eventmanager.model.entity;
 
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.eventcategory.EventCategoryEntity;
 import jakarta.persistence.*;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.model.enums.EventState;
@@ -42,7 +43,7 @@ public class Event extends History implements StartEndDateable {
             name = "em_event_category_join",
             joinColumns = @JoinColumn(name = "event_id"),
             inverseJoinColumns = @JoinColumn(name = "event_category_id"))
-    private Set<EventCategory> category;
+    private Set<EventCategoryEntity> category;
 
     @Column
     @Enumerated(EnumType.STRING)

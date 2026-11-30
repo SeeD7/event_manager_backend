@@ -1,7 +1,7 @@
 package com.zeromus.eventmanager.infrastructure.inbound.dto;
 
 import lombok.*;
-import com.zeromus.eventmanager.model.entity.EventCategory;
+import com.zeromus.eventmanager.model.entity.OldEventCategory;
 import com.zeromus.eventmanager.model.enums.EventState;
 import jakarta.validation.constraints.NotNull;
 
@@ -20,7 +20,7 @@ public class EventCardDto {
     private final String name;
 
     @NotNull
-    private Set<EventCategory> category;
+    private Set<OldEventCategory> category;
 
     private final EventState state;
 

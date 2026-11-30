@@ -1,6 +1,7 @@
 package com.zeromus.eventmanager.application.service.user;
 
 
+import com.zeromus.eventmanager.model.mapper.EventMapper;
 import org.springframework.data.domain.*;
 import com.zeromus.eventmanager.domain.model.User;
 import com.zeromus.eventmanager.infrastructure.outbound.search.SearchUser;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -30,6 +32,9 @@ class GetAllUserServiceTestIT {
 
     @Autowired
     private GetAllUsersPagedService getAllUsersPagedService;
+
+    @MockitoBean
+    private EventMapper eventMapper;
 
     @BeforeAll
     static void setup(@Autowired DataSource dataSource) {

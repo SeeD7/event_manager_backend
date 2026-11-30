@@ -1,9 +1,9 @@
 package com.zeromus.eventmanager.model.search;
 
 import com.zeromus.eventmanager.model.entity.Event;
-import com.zeromus.eventmanager.model.entity.EventCategory;
-import com.zeromus.eventmanager.model.entity.EventCategory_;
+import com.zeromus.eventmanager.model.entity.OldEventCategory;
 import com.zeromus.eventmanager.model.entity.Event_;
+import com.zeromus.eventmanager.model.entity.OldEventCategory_;
 import com.zeromus.eventmanager.model.enums.EventState;
 import jakarta.persistence.criteria.*;
 import lombok.AllArgsConstructor;
@@ -56,9 +56,9 @@ public class SearchEvent implements Specification<Event> {
         }
 
         if (Objects.nonNull(categories) && !categories.isEmpty()) {
-            Join<Event, EventCategory> categoryJoin = root.join(Event_.CATEGORY);
+            Join<Event, OldEventCategory> categoryJoin = root.join(Event_.CATEGORY);
 
-            finalPredicate = cb.and(categoryJoin.get(EventCategory_.ID).in(categories), finalPredicate);
+            finalPredicate = cb.and(categoryJoin.get(OldEventCategory_.ID).in(categories), finalPredicate);
         }
 
         if (Objects.nonNull(state) && !state.isEmpty()) {

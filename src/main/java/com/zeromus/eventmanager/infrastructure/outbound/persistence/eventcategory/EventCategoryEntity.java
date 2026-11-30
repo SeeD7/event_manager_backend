@@ -1,7 +1,6 @@
 package com.zeromus.eventmanager.infrastructure.outbound.persistence.eventcategory;
 
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.HistoryEntity;
-import com.zeromus.eventmanager.model.entity.History;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;

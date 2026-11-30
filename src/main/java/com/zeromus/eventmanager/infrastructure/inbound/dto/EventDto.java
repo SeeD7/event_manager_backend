@@ -1,7 +1,7 @@
 package com.zeromus.eventmanager.infrastructure.inbound.dto;
 
+
 import lombok.*;
-import com.zeromus.eventmanager.model.entity.EventCategory;
 import com.zeromus.eventmanager.model.enums.EventState;
 import jakarta.validation.constraints.NotNull;
 import lombok.experimental.SuperBuilder;
@@ -26,7 +26,7 @@ public class EventDto extends HistoryDto {
     private String location;
 
     @NotNull
-    private Set<EventCategory> category;
+    private Set<EventCategoryDto> category;
 
     private EventState state;
 

@@ -1,5 +1,6 @@
 package com.zeromus.eventmanager.model.mapper;
 
+import com.zeromus.eventmanager.infrastructure.inbound.mapper.EventCategoryRestMapper;
 import org.mapstruct.*;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCardDto;
@@ -12,7 +13,7 @@ import com.zeromus.eventmanager.model.entity.EventWaitingList;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = OldUserMapper.class)
+@Mapper(componentModel = "spring", uses = {EventCategoryRestMapper.class})
 public interface EventMapper {
     @Mapping(target = "creator", source = "creator")
     @Mapping(target = "lastUpdater", source = "lastUpdater")
@@ -52,6 +53,10 @@ public interface EventMapper {
             return null;
         }
         return user.getUsername();
+    }
+
+    default UserEntity map(String value) {
+            return null;
     }
 
     default List<UserDto> mapWaitingList(List<EventWaitingList> ewl, OldUserMapper userMapper) {

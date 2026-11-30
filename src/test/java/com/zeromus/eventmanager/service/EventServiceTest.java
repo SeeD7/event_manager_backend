@@ -1,18 +1,19 @@
 package com.zeromus.eventmanager.service;
 
+import com.zeromus.eventmanager.application.service.eventcategory.GetEventCategoryByIdService;
 import com.zeromus.eventmanager.application.service.user.GetUserByIdService;
 import com.zeromus.eventmanager.application.service.user.GetUserByUsernameService;
 import com.zeromus.eventmanager.exceptions.EventNotPublishedException;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventDto;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventFormDto;
 import com.zeromus.eventmanager.infrastructure.inbound.mapper.UserRestMapper;
+import com.zeromus.eventmanager.infrastructure.outbound.persistence.eventcategory.EventCategoryPersistenceMapper;
 import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserPersistenceMapper;
 import com.zeromus.eventmanager.model.entity.Event;
 import com.zeromus.eventmanager.model.enums.EventState;
 import com.zeromus.eventmanager.model.mapper.EventMapper;
 import com.zeromus.eventmanager.model.search.SearchEvent;
 import com.zeromus.eventmanager.repository.EventRepository;
-import com.zeromus.eventmanager.service.impl.EventCategoryService;
 import com.zeromus.eventmanager.service.impl.EventService;
 import com.zeromus.eventmanager.utils.AssertionUtils;
 import jakarta.persistence.EntityNotFoundException;
@@ -39,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static com.zeromus.eventmanager.utils.EventUtils.createValidTestEventFormDto;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
@@ -61,7 +63,9 @@ class EventServiceTest {
     @Mock
     private UserPersistenceMapper userPersistenceMapper;
     @Mock
-    private EventCategoryService eventCategoryService;
+    private EventCategoryPersistenceMapper eventCategoryPersistenceMapper;
+    @Mock
+    private GetEventCategoryByIdService getEventCategoryEntityByIdService;
     @Mock
     private Authentication auth;
     @Mock
@@ -145,16 +149,15 @@ class EventServiceTest {
     void updateEvent_WhenIdIsOk_ShouldReturnUpdatedDtoAndCallRepository() {
         setUpAuthenticationMock();
 
-        // Instance isolée, aucune pollution du test précédent !
         Event localEntity = createValidTestEvent();
         EventDto localExpectedDto = createValidTestEventDto();
         EventFormDto updatedDto = createValidTestEventFormDto();
         updatedDto.setName("Un petit nom");
 
         when(repository.findById(1L)).thenReturn(Optional.of(localEntity));
-        when(repository.save(any())).thenReturn(localEntity); // Requis par ton mapper.toDto(repository.save)
-        when(eventCategoryService.getEventCategoryEntityById(any())).thenReturn(CATEGORY_PERSO);
-        when(mapper.toDto(any(), any())).thenReturn(localExpectedDto); // Requis pour le return du service
+        when(repository.save(any())).thenReturn(localEntity);
+        when(getEventCategoryEntityByIdService.execute(any())).thenReturn(CATEGORY_PERSO);
+        when(mapper.toDto(any(), any())).thenReturn(localExpectedDto);
         when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
         when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
 
@@ -174,7 +177,7 @@ class EventServiceTest {
 
         when(repository.findById(any())).thenReturn(Optional.of(localEntity));
         when(repository.save(any())).thenReturn(localEntity);
-        when(eventCategoryService.getEventCategoryEntityById(any())).thenReturn(CATEGORY_PERSO);
+        when(getEventCategoryEntityByIdService.execute(any())).thenReturn(CATEGORY_PERSO);
         when(mapper.toDto(any(), any())).thenReturn(localExpectedDto);
         when(userPersistenceMapper.toEntity(any())).thenReturn(generateUserEntity());
         when(getUserByUsernameService.execute(any())).thenReturn(generateUser());
@@ -273,7 +276,7 @@ class EventServiceTest {
     }
 
     private void setUpAuthenticationMock() {
-        SecurityContext securityContext = org.mockito.Mockito.mock(SecurityContext.class);
+        SecurityContext securityContext = mock(SecurityContext.class);
         when(securityContext.getAuthentication()).thenReturn(auth);
         SecurityContextHolder.setContext(securityContext);
     }

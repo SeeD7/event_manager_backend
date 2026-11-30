@@ -36,7 +36,7 @@ public class EventCategoryPersistenceAdapter implements LoadEventCategoryPort, S
 
     @Override
     public Optional<EventCategory> findByName(String eventCategoryname) {
-        return repository.findByEventCategoryname(eventCategoryname).map(mapper::toDomain);
+        return repository.findByName(eventCategoryname).map(mapper::toDomain);
     }
 
     @Override

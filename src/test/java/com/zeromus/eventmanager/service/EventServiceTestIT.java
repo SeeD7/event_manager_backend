@@ -176,7 +176,7 @@ class EventServiceTestIT {
         Throwable rootCause = ex.getRootCause();
 
         Assertions.assertThat(rootCause).isInstanceOf(ConstraintViolationException.class);
-        assert rootCause != null;
+        if (rootCause == null) throw new AssertionError();
         Assertions.assertThat(rootCause.getMessage()).contains("La date de début doit être antérieure à la date de fin.");
     }
 

@@ -5,7 +5,6 @@ import com.zeromus.eventmanager.domain.model.EventCategory;
 import com.zeromus.eventmanager.domain.model.User;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryDto;
 import com.zeromus.eventmanager.infrastructure.inbound.dto.EventCategoryLightDto;
-import com.zeromus.eventmanager.infrastructure.outbound.persistence.user.UserEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

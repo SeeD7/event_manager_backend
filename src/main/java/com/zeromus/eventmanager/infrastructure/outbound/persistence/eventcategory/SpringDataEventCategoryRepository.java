@@ -10,7 +10,5 @@ import java.util.Optional;
 @Repository
 public interface SpringDataEventCategoryRepository extends CrudRepository<EventCategoryEntity, Long>, PagingAndSortingRepository<EventCategoryEntity, Long>, JpaSpecificationExecutor<EventCategoryEntity> {
 
-    Optional<EventCategoryEntity> findByEmail(String email);
-
-    Optional<EventCategoryEntity> findByEventCategoryname(String eventCategoryname);
+    Optional<EventCategoryEntity> findByName(String yname);
 }
